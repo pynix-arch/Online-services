@@ -35,6 +35,11 @@ img.t{width:58px;height:58px;object-fit:contain;border:1px solid #eee;border-rad
 nav{bottom:0}nav button{flex:1;border:0;font-size:12px;color:#6b7280;padding:9px 0}nav button i{display:block;font-style:normal;font-size:20px}nav .on{color:#ff6a00}
 .bar{bottom:64px;padding:8px;gap:8px}.bar button{flex:1;padding:13px;font-weight:700}
 #map{height:280px;z-index:1}
+.sheet{background:#f9fafb;border-radius:28px 28px 0 0;margin-top:24px;padding:18px 18px 30px;min-height:100vh}
+.sheet .card{margin:10px 0}.pm{border-radius:30px;padding:11px 18px}.pm.on,.copy{background:#7c3aed;color:#fff}
+.num{background:#f3ebfd;border-color:#dcc8f8}.num .row{background:#fff;border-radius:10px;padding:8px 12px;margin:10px 0;flex-wrap:nowrap}.num b.v{flex:1;word-break:break-all;font-weight:500}
+.up{display:block;cursor:pointer}.go{background:linear-gradient(90deg,#ff7a00,#8b3cf0);color:#fff;border:0;border-radius:30px;margin-top:6px}
+body:has(.sheet){background:#8b8b8b}#app:has(.sheet){padding:0;background:none}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 </head>
@@ -62,7 +67,8 @@ const DB = {
   async del(c, id) { if (live) return fs.collection(c).doc(id).delete(); const a = load(c); delete a[id]; this.save(c, a); },
   save(c, a) { mem[c] = a; try { localStorage.setItem('fh_'+c, JSON.stringify(a)) } catch (e) {} subs[c] && subs[c](); }
 };
-const DEF = {name:'Flame & Home Store', cur:'$', banner:'MEGA SAVINGS • Up to 50% OFF', sub:'Deals on home essentials', flashHours:2, fee:2.5,
+const DEF = {methods:[{n:'bKash (Personal)',v:'01939554890'},{n:'Nagad (Personal)',v:'01939554890'},{n:'USDT (TRC20)',v:''},{n:'BNB (BEP20)',v:''}],
+  name:'Flame & Home Store', cur:'$', banner:'MEGA SAVINGS • Up to 50% OFF', sub:'Deals on home essentials', flashHours:2, fee:2.5,
   cats:'Electronics, Home Appliances, Groceries, Kitchenware, Fashion, Beauty, Sports', open:true, cod:true, wallet:true, card:true,
   phone:'+880 1712-345678', whatsapp:'+880 1712-345678', hotline:'16247', hours:'09:00 AM - 09:00 PM'};
 const P = (name, desc, price, old, rating, img, cat) => ({name, desc, price, old, rating, img, cat, stock:150});
@@ -74,7 +80,7 @@ const SEED = {
 const seedList = () => Object.entries(SEED).map(([id,d]) => ({...d, id}));
 const $ = s => document.querySelector(s);
 const nav = (items, cur) => '<nav>' + items.map(([k,i,t]) => `<button class="${k===cur?'on':''}" onclick="go('${k}')"><i>${i}</i>${t}</button>`).join('') + '</nav>';
-let S = DEF, PR = seedList(), page = 'home', sel = 'p1', qty = 1, cat = '', q = '', pay = '', cart = 0, addr = {}, map, end, mine = [];
+let pin, S = DEF, PR = seedList(), page = 'home', sel = 'p1', qty = 1, cat = '', q = '', pay = 0, tx = '', shot = '', sending = false, cart = 0, addr = {}, map, end, mine = [];
 try { addr = JSON.parse(localStorage.getItem('fh_addr')) || {} } catch (e) {}
 const m = n => S.cur + Number(n).toFixed(2), prod = () => PR.find(p => p.id === sel) || PR[0];
 function go(p, id) { page = p; if (id) { sel = id; qty = 1 } draw(); scrollTo(0,0) }
@@ -91,11 +97,16 @@ product: () => { const p = prod(); return `<header><button onclick="go('home')">
 <div class="card">📍 <b>Deliver to: ${addr.street||'Not set'}</b> <a onclick="go('location')" style="color:#2563eb">(Change)</a><p><small>🛡 Safety Tested • ⚖ Weight Guaranteed • 🚪 Doorstep • 🔄 Exchange</small></p><div class="row"><a class="btn" href="tel:${S.phone}">📞 Call Seller</a><a class="btn" href="https://wa.me/${S.whatsapp.replace(/\D/g,'')}">WhatsApp</a></div></div>
 <div class="bar"><button onclick="cart=1;go('cart')">Add to Cart</button><button class="o" onclick="cart=1;go('checkout')">🛒 Buy Now</button></div>` },
 cart: () => top_('Cart') + (cart ? `<div class="card row"><img class="t" src="${prod().img}"><b style="flex:1">${prod().name}<br>Qty ${qty} • ${m(prod().price*qty)}</b></div><div class="bar"><button class="o" onclick="go('checkout')">Checkout</button></div>` : '<p class="card">Your cart is empty</p>'),
-checkout: () => { const p = prod(), sum = p.price*qty, opts = [['cod','Cash on Delivery','Pay with cash upon delivery'],['wallet','Mobile Banking / Digital Wallet','bKash, Nagad, or Mobile Pay'],['card','Credit / Debit Card','Pay by card on delivery']].filter(o => S[o[0]]); if (!opts.some(o => o[1]===pay)) pay = opts[0]?.[1] || '';
-return `<header><button onclick="go('product')">←</button><b>Checkout<br><small>Step 2 of 2</small></b><small>Review Order</small></header><div class="card">📍 <b>Delivery Address</b> <a onclick="go('location')" style="float:right;color:#2563eb">Edit</a><p>${addr.street ? [addr.street,addr.area,addr.city].join(', ') : 'Add your address'}</p></div>
-<h2>Order Summary</h2><div class="card row"><img class="t" src="${p.img}"><div style="flex:1"><b>${p.name}</b><br>Qty: ${qty}</div><b>${m(sum)}</b></div><h2>Payment Method</h2>${opts.map(o => `<label class="card row"><input type="radio" name="pm" ${o[1]===pay?'checked':''} onchange="pay='${o[1]}'"><div><b>${o[1]}</b><br><small>${o[2]}</small></div></label>`).join('')}
-<div class="card"><div class="row sb">Subtotal:<b>${m(sum)}</b></div><div class="row sb">Delivery Fee:<b>${m(S.fee)}</b></div><hr><div class="row sb"><b>Total Amount</b><b>${m(sum+ +S.fee)}</b></div></div><div class="bar"><button class="blue" onclick="order()">Place Order • ${m(sum+ +S.fee)} ›</button></div>` },
-location: () => top_('Delivery Location') + `<div id="map"></div><div class="card"><h3>Delivery Details</h3>${[['name','Your Name'],['phone','Phone Number'],['street','Street Address / Building / Flat No.'],['area','Area / Neighborhood / Landmark'],['city','City']].map(([k,l]) => `${l}<input value="${addr[k]||''}" oninput="addr.${k}=this.value">`).join('')}<div class="row">${['Home','Work','Other'].map(t => `<button class="chip ${addr.type===t?'o':''}" onclick="addr.type='${t}';draw()">${t}</button>`).join('')}</div><p></p><button class="o full" onclick="saveAddr()">Confirm Location</button></div>`,
+checkout: () => { const p = prod(), total = p.price*qty + +S.fee, list = methods(); if (!list[pay]) pay = 0; const x = list[pay];
+return `<div class="sheet"><div class="row sb" style="flex-wrap:nowrap"><h2 style="margin:0">Checkout · ${p.name}</h2><button onclick="go('product')">✕</button></div>
+<div class="card row" style="flex-wrap:nowrap"><img class="t" style="width:100px;height:100px" src="${p.img}"><div style="flex:1"><span class="tag">${p.cat}</span><h3>${p.name}</h3><div class="row sb"><small>Qty: ${qty}</small><b style="font-size:20px">${m(total)}</b></div></div></div>
+<div class="card">📍 ${addr.street ? [addr.name,addr.phone,addr.street,addr.city].filter(Boolean).join(', ') : 'No delivery address yet'} <a onclick="go('location')" style="color:#7c3aed">${addr.street?'Change':'Add'}</a></div>
+<p>Select Payment Method</p><div class="row" style="margin-top:10px">${list.map((o,i) => `<button class="pm ${i===pay?'on':''}" onclick="pay=${i};draw()">${o.n}</button>`).join('')}</div>
+${!x ? '<p class="card">No payment method available</p>' : x.cod ? '<div class="card num">Pay with cash when the order arrives.</div>' : `<div class="card num"><b>Our ${x.n} ${/USDT|BNB/i.test(x.n)?'Address':'Number'}</b><div class="row"><b class="v">${x.v}</b><button class="copy" onclick="copyNum(this)">Copy</button></div><small>${/USDT|BNB/i.test(x.n)?'Send the crypto equivalent of '+m(total)+' to this address.':'Please send exactly '+m(total)+' to this number.'}</small></div>
+<p>Upload Screenshot / স্ক্রিনশট আপলোড করুন</p><label class="card up">${shot?`<img src="${shot}" style="max-width:100%;max-height:180px"><br>✔ Tap to change`:'☁️ <b>Upload payment receipt or screenshot</b><br><small>টাকা পাঠানোর স্ক্রিনশট আপলোড করুন</small>'}<input type="file" accept="image/*" hidden onchange="pick(this.files[0])"></label>
+<p>Transaction ID / Hash</p><input placeholder="Enter TxID" value="${tx}" oninput="tx=this.value">`}
+<button class="full go" onclick="order()">Submit Order →</button><p style="text-align:center;margin-top:10px"><small>The admin checks your payment before the order starts.</small></p></div>` },
+location: () => top_('Delivery Location') + `<div id="map"></div><div style="padding:12px 12px 0"><button class="o full" onclick="locate()">📍 আমার বর্তমান লোকেশন দিন</button><p id="gps" style="text-align:center">${addr.lat?'✔ লোকেশন সেট হয়েছে':'বাটন চাপুন, অথবা ম্যাপে আপনার বাসার জায়গায় ট্যাপ করুন'}</p></div><div class="card"><h3>Delivery Details</h3>${[['name','Your Name'],['phone','Phone Number'],['street','Street Address / Building / Flat No.'],['area','Area / Neighborhood / Landmark'],['city','City']].map(([k,l]) => `${l}<input value="${addr[k]||''}" oninput="addr.${k}=this.value">`).join('')}<div class="row">${['Home','Work','Other'].map(t => `<button class="chip ${addr.type===t?'o':''}" onclick="addr.type='${t}';draw()">${t}</button>`).join('')}</div><p></p><button class="o full" onclick="saveAddr()">Confirm Location</button></div>`,
 messages: () => top_('Messages') + `<div class="card"><b>Contact ${S.name}</b><p>Phone: ${S.phone}<br>Hotline: ${S.hotline}<br>Hours: ${S.hours}</p><a class="btn" href="https://wa.me/${S.whatsapp.replace(/\D/g,'')}">Chat on WhatsApp</a></div>`,
 account: () => top_('Account') + `<div class="card"><b>${addr.name||'Guest'}</b><br>${addr.phone||''}<p><button onclick="go('location')">Edit address</button></p></div><h2>Orders this visit</h2>${mine.map(o => `<div class="card">${o.name} × ${o.qty} — ${m(o.total)}</div>`).join('')}`
 };
@@ -104,17 +115,37 @@ function draw() {
   if (page === 'location' && window.L) {
     map = L.map('map').setView([addr.lat||23.8103, addr.lng||90.4125], 13);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap'}).addTo(map);
-    const pin = L.marker(map.getCenter()).addTo(map);
-    map.on('click', e => { pin.setLatLng(e.latlng); addr.lat = e.latlng.lat; addr.lng = e.latlng.lng });
+    pin = L.marker(map.getCenter()).addTo(map);
+    map.on('click', e => { pin.setLatLng(e.latlng); addr.lat = e.latlng.lat; addr.lng = e.latlng.lng; $('#gps').textContent = '✔ লোকেশন সেট হয়েছে' });
   }
   tick();
 }
-function saveAddr() { if (!addr.name || !addr.phone || !addr.street) return alert('Name, phone and street address are required'); try { localStorage.setItem('fh_addr', JSON.stringify(addr)) } catch (e) {} go('checkout') }
+function locate() {
+  const say = t => { const e = $('#gps'); if (e) e.textContent = t };
+  if (!navigator.geolocation) return say('লোকেশন পাওয়া যাচ্ছে না, ম্যাপে ট্যাপ করুন');
+  say('লোকেশন খোঁজা হচ্ছে...');
+  navigator.geolocation.getCurrentPosition(g => {
+    addr.lat = g.coords.latitude; addr.lng = g.coords.longitude;
+    if (map && page === 'location') { map.setView([addr.lat, addr.lng], 17); pin.setLatLng([addr.lat, addr.lng]) }
+    say('✔ লোকেশন সেট হয়েছে (প্রায় ' + Math.round(g.coords.accuracy) + ' মিটারের মধ্যে)');
+  }, () => say('লোকেশন অনুমতি দিন, অথবা ম্যাপে ট্যাপ করুন'), {enableHighAccuracy:true, timeout:15000});
+}
+function saveAddr() {
+  if (!addr.lat) return alert('আপনার লোকেশন দিন অথবা ম্যাপে ট্যাপ করুন'); if (!addr.name || !addr.phone || !addr.street) return alert('Name, phone and street address are required'); try { localStorage.setItem('fh_addr', JSON.stringify(addr)) } catch (e) {} go('checkout') }
+const methods = () => [...(S.methods||[]).filter(x => x.v), ...(S.cod ? [{n:'Cash on Delivery', v:'', cod:true}] : [])];
+function copyNum(b) { const v = methods()[pay].v; if (!navigator.clipboard) return prompt('Copy this', v); navigator.clipboard.writeText(v).then(() => b.textContent = 'Copied').catch(() => prompt('Copy this', v)) }
+function pick(f) { if (!f) return; const i = new Image(); i.onload = () => { const r = Math.min(1, 1100/Math.max(i.width,i.height)), c = document.createElement('canvas'); c.width = i.width*r; c.height = i.height*r; c.getContext('2d').drawImage(i,0,0,c.width,c.height); shot = c.toDataURL('image/jpeg',.65); draw() }; i.onerror = () => alert('Choose an image file'); i.src = URL.createObjectURL(f) }
 async function order() {
+  const x = methods()[pay];
+  if (sending) return;
   if (!S.open) return alert('The store is closed for orders now');
-  if (!addr.phone) return go('location');
-  const p = prod(), o = {productId:p.id, name:p.name, qty, total:+(p.price*qty + +S.fee).toFixed(2), pay, status:'Pending', customer:addr, time:Date.now()};
-  try { await DB.add('orders', o); mine.push(o); cart = 0; alert('Order placed!'); go('account') } catch (e) { alert('Order failed: ' + e.message) }
+  if (!x) return alert('No payment method available');
+  if (!addr.phone || !addr.street || !addr.lat) return go('location');
+  if (!x.cod && (!shot || !tx.trim())) return alert('স্ক্রিনশট দিন এবং Transaction ID লিখুন');
+  const p = prod(), o = {productId:p.id, name:p.name, qty, total:+(p.price*qty + +S.fee).toFixed(2), pay:x.n, tx:x.cod?'':tx.trim(), shot:x.cod?'':shot, status:'Pending', customer:addr, time:Date.now()};
+  sending = true;
+  try { await DB.add('orders', o); mine.push(o); cart = 0; tx = shot = ''; alert('Order submitted!'); go('account') } catch (e) { alert('Order failed: ' + e.message) }
+  sending = false;
 }
 function tick() { const e = $('#tm'); if (!e) return; const s = Math.max(0, Math.floor((end-Date.now())/1000)); e.textContent = [s/3600, s%3600/60, s%60].map(n => String(Math.floor(n)).padStart(2,'0')).join(' : ') }
 const timer = () => end = Date.now() + S.flashHours*36e5;
