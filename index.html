@@ -40,6 +40,8 @@ nav{bottom:0}nav button{flex:1;border:0;font-size:12px;color:#6b7280;padding:9px
 .num{background:#f3ebfd;border-color:#dcc8f8}.num .row{background:#fff;border-radius:10px;padding:8px 12px;margin:10px 0;flex-wrap:nowrap}.num b.v{flex:1;word-break:break-all;font-weight:500}
 .up{display:block;cursor:pointer}.go{background:linear-gradient(90deg,#ff7a00,#8b3cf0);color:#fff;border:0;border-radius:30px;margin-top:6px}
 body:has(.sheet){background:#8b8b8b}#app:has(.sheet){padding:0;background:none}
+.ct{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}.ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;flex:none;color:#fff}.ct b{font-size:17px}
+#mini{height:220px;z-index:1}.nomap{display:grid;place-items:center;background:#e8f0e4;font-size:44px}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 </head>
@@ -107,8 +109,9 @@ ${!x ? '<p class="card">No payment method available</p>' : x.cod ? '<div class="
 <p>Transaction ID / Hash</p><input placeholder="Enter TxID" value="${tx}" oninput="tx=this.value">`}
 <button class="full go" onclick="order()">Submit Order →</button><p style="text-align:center;margin-top:10px"><small>The admin checks your payment before the order starts.</small></p></div>` },
 location: () => top_('Delivery Location') + `<div id="map"></div><div style="padding:12px 12px 0"><button class="o full" onclick="locate()">📍 আমার বর্তমান লোকেশন দিন</button><p id="gps" style="text-align:center">${addr.lat?'✔ লোকেশন সেট হয়েছে':'বাটন চাপুন, অথবা ম্যাপে আপনার বাসার জায়গায় ট্যাপ করুন'}</p></div><div class="card"><h3>Delivery Details</h3>${[['name','Your Name'],['phone','Phone Number'],['street','Street Address / Building / Flat No.'],['area','Area / Neighborhood / Landmark'],['city','City']].map(([k,l]) => `${l}<input value="${addr[k]||''}" oninput="addr.${k}=this.value">`).join('')}<div class="row">${['Home','Work','Other'].map(t => `<button class="chip ${addr.type===t?'o':''}" onclick="addr.type='${t}';draw()">${t}</button>`).join('')}</div><p></p><button class="o full" onclick="saveAddr()">Confirm Location</button></div>`,
-messages: () => top_('Messages') + `<div class="card"><b>Contact ${S.name}</b><p>Phone: ${S.phone}<br>Hotline: ${S.hotline}<br>Hours: ${S.hours}</p><a class="btn" href="https://wa.me/${S.whatsapp.replace(/\D/g,'')}">Chat on WhatsApp</a></div>`,
-account: () => top_('Account') + `<div class="card"><b>${addr.name||'Guest'}</b><br>${addr.phone||''}<p><button onclick="go('location')">Edit address</button></p></div><h2>Orders this visit</h2>${mine.map(o => `<div class="card">${o.name} × ${o.qty} — ${m(o.total)}</div>`).join('')}`
+messages: () => { const wa = 'https://wa.me/' + String(S.whatsapp).replace(/\D/g,'').replace(/^0/,'880'), row = (href,bg,icon,title,no) => `<a class="card ct" href="${href}"><span class="ic" style="background:${bg}">${icon}</span><div><b>${title}</b><br>${no}</div></a>`;
+return top_('Messages') + `<h2>Contact ${S.name}</h2>` + row(wa,'#25d366','💬','WhatsApp',S.whatsapp) + row('tel:'+String(S.phone).replace(/\s/g,''),'#2563eb','📞','Phone',S.phone) + row('tel:'+S.hotline,'#ff6a00','🎧','Hotline',S.hotline) + `<p style="text-align:center"><small>Support hours: ${S.hours}</small></p>` },
+account: () => top_('Account') + `<div class="card" style="padding:0;overflow:hidden" onclick="go('location')">${addr.lat ? '<div id="mini"></div>' : '<div id="mini" class="nomap">📍</div>'}<div style="padding:14px"><b style="font-size:18px">${addr.name||'Guest'}</b> ${addr.type?`<span class="tag">${addr.type}</span>`:''}<p>📞 ${addr.phone||'ফোন নাম্বার দিন'}</p><p>📍 ${[addr.street,addr.area,addr.city].filter(Boolean).join(', ')||'ঠিকানা যোগ করতে এখানে চাপুন'}</p></div></div><h2>Orders this visit</h2>${mine.map(o => `<div class="card">${o.name} × ${o.qty} — ${m(o.total)}</div>`).join('')}`
 };
 function draw() {
   $('#app').innerHTML = V[page==='categories'?'home':page]() + (['home','cart','messages','account','categories','product'].includes(page) ? nav([['home','🏠','Home'],['categories','▦','Categories'],['cart','🛒','Cart'],['messages','💬','Messages'],['account','👤','Account']], page) : '');
@@ -117,6 +120,11 @@ function draw() {
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap'}).addTo(map);
     pin = L.marker(map.getCenter()).addTo(map);
     map.on('click', e => { pin.setLatLng(e.latlng); addr.lat = e.latlng.lat; addr.lng = e.latlng.lng; $('#gps').textContent = '✔ লোকেশন সেট হয়েছে' });
+  }
+  if (page === 'account' && addr.lat && window.L) {
+    const mini = L.map('mini', {zoomControl:false, dragging:false, touchZoom:false, scrollWheelZoom:false, doubleClickZoom:false}).setView([addr.lat, addr.lng], 16);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap'}).addTo(mini);
+    L.marker([addr.lat, addr.lng]).addTo(mini);
   }
   tick();
 }
