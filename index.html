@@ -1,0 +1,70 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>অনলাইন সেবা</title><style>
+:root{--a:#d9480f;--ink:#17263c;--bg:#f3f5f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hind Siliguri",system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header h1{font-size:22px;margin:0}main{max-width:900px;margin:auto;padding:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #dde2ea;border-radius:12px;padding:12px;margin-bottom:12px;overflow-wrap:anywhere}
+.grid .card{margin:0}img{width:100%;aspect-ratio:1;object-fit:contain}
+input,textarea,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #c5ccd8;width:100%;margin:4px 0}
+button,.btn{background:var(--a);color:#fff;border:0;cursor:pointer;width:auto;padding:8px 14px;border-radius:8px;text-decoration:none;display:inline-block}
+input[type=checkbox]{width:auto}b.price{color:var(--a);font-size:20px}
+dialog{border:0;border-radius:14px;width:min(440px,94vw);padding:16px}[hidden]{display:none!important}
+</style>
+<header><h1 id="name">অনলাইন সেবা</h1><div id="help"></div></header>
+<main><p id="notice"></p><input id="q" placeholder="পণ্য খুঁজুন"><div id="list" class="grid">লোড হচ্ছে…</div>
+<div class="card"><h3>অর্ডারের অবস্থা দেখুন</h3><input id="tid" placeholder="অর্ডার আইডি"><button id="track">দেখুন</button><div id="result"></div></div></main>
+<dialog id="dlg"><form id="f"><h3 id="pname"></h3><p id="pdesc"></p>
+<input name="customer" placeholder="আপনার নাম" required maxlength="80">
+<input name="phone" placeholder="মোবাইল (01XXXXXXXXX)" pattern="01[0-9]{9}" required>
+<textarea name="address" placeholder="পূর্ণ ঠিকানা" required maxlength="300"></textarea>
+<button type="button" id="gps">আমার লোকেশন যোগ করুন</button>
+<label>পরিমাণ<input name="qty" type="number" value="1" min="1" max="10" required></label>
+<div class="card" id="pay"></div>
+<select name="method"></select>
+<input name="sender" placeholder="যে নাম্বার থেকে টাকা পাঠালেন" pattern="01[0-9]{9}" required>
+<input name="trx" placeholder="ট্রানজ্যাকশন আইডি (TrxID)" required minlength="6" maxlength="30">
+<button id="send">অর্ডার করুন</button> <button type="button" id="close">বন্ধ</button></form></dialog>
+<script type="module">
+// Firebase config এখানে বসান
+// Firebase Console > Project settings > Your apps থেকে আপনার মানগুলো বসান
+const config = {
+  apiKey: "AIzaSyD4gxlDEHdX4rZd3ZK8prSrmffEYd9YhgE",
+    authDomain: "trust-bd-bot.firebaseapp.com",
+    projectId: "trust-bd-bot",
+    storageBucket: "trust-bd-bot.firebasestorage.app",
+    messagingSenderId: "70079396229",
+    appId: "1:70079396229:web:4f1ab9bee311290502acec"
+  };
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,doc,getDoc,addDoc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp(config), db=getFirestore(app);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const wa=n=>'https://wa.me/'+String(n).replace(/\D/g,'').replace(/^0/,'880');
+const STATUS={pending:'যাচাই চলছে',approved:'অ্যাপ্রুভ হয়েছে',delivered:'ডেলিভারি সম্পন্ন',rejected:'বাতিল'};
+let shop={},items=[],p,loc='';const f=$('#f'),el=f.elements;
+onSnapshot(doc(db,'settings','shop'),s=>{shop=s.data()||{};
+ $('#name').textContent=document.title=shop.name||'অনলাইন সেবা';$('#notice').textContent=shop.notice||'';
+ $('#help').innerHTML=shop.support?`<a class="btn" href="tel:${esc(shop.support)}">কল করুন</a> <a class="btn" href="${wa(shop.support)}">WhatsApp</a>`:'';
+ el.method.innerHTML=['bkash','nagad'].filter(m=>shop[m]).map(m=>`<option value="${m}">${m=='bkash'?'বিকাশ':'নগদ'}</option>`).join('')});
+const draw=()=>$('#list').innerHTML=items.filter(x=>x.active&&x.name.toLowerCase().includes($('#q').value.toLowerCase())).map(x=>`<div class="card"><img src="${esc(x.image)}" alt="${esc(x.name)}"><div>${esc(x.name)}</div><b class="price">৳${+x.price}</b><br><button data-id="${x.id}">Buy Now</button></div>`).join('')||'কোনো পণ্য নেই';
+onSnapshot(collection(db,'products'),s=>{items=s.docs.map(d=>({...d.data(),id:d.id}));draw()},()=>$('#list').textContent='লোড করা যায়নি। Firebase config ও Rules দেখুন।');
+$('#q').oninput=draw;
+const bill=()=>{const m=el.method.value,t=p.price*el.qty.value+(+shop.fee||0);
+ $('#pay').innerHTML=m?`ডেলিভারি চার্জ ৳${+shop.fee||0}<br><b class="price">মোট ৳${t}</b><br><b>${esc(shop[m])}</b> নাম্বারে ${esc(shop[m+'Type']||'Send Money')} করুন, তারপর TrxID দিন।`:'পেমেন্ট এখন বন্ধ আছে।';$('#send').disabled=!m;return t};
+$('#list').onclick=e=>{p=items.find(x=>x.id==e.target.dataset.id);if(!p)return;f.reset();loc='';$('#gps').textContent='আমার লোকেশন যোগ করুন';$('#pname').textContent=p.name;$('#pdesc').textContent=p.desc||'';bill();$('#dlg').showModal()};
+el.qty.oninput=el.method.onchange=bill;$('#close').onclick=()=>$('#dlg').close();
+$('#gps').onclick=()=>navigator.geolocation.getCurrentPosition(g=>{loc=`https://maps.google.com/?q=${g.coords.latitude},${g.coords.longitude}`;$('#gps').textContent='লোকেশন যোগ হয়েছে ✓'},()=>alert('লোকেশন পাওয়া যায়নি, ঠিকানা লিখে দিন।'));
+f.onsubmit=async e=>{e.preventDefault();$('#send').disabled=true;
+ const o=Object.fromEntries(new FormData(f));o.qty=+o.qty;o.trx=o.trx.trim().toUpperCase();
+ try{const r=await addDoc(collection(db,'orders'),{...o,productId:p.id,product:p.name,total:bill(),location:loc,status:'pending',eta:'',created:serverTimestamp()});
+  localStorage.setItem('order',r.id);$('#dlg').close();$('#tid').value=r.id;track();prompt('অর্ডার হয়েছে। এই আইডি সেভ রাখুন:',r.id)}
+ catch{alert('অর্ডার পাঠানো যায়নি। দাম বদলে থাকতে পারে, পেজ রিফ্রেশ করে আবার চেষ্টা করুন।')}
+ $('#send').disabled=false};
+let stop;
+function track(){const id=$('#tid').value.trim();if(!id||id.includes('/'))return;stop?.();
+ stop=onSnapshot(doc(db,'orders',id),s=>{const o=s.data();$('#result').innerHTML=o?`<p>${esc(o.product)} × ${+o.qty}<br><b>${STATUS[o.status]}</b><br>${esc(o.eta)}</p>`:'এই আইডির অর্ডার নেই।';$('#result').scrollIntoView({block:'nearest'})})}
+$('#track').onclick=track;$('#tid').value=localStorage.getItem('order')||'';track();
+</script></html>
