@@ -95,12 +95,12 @@ home: () => `<header class="o"><b>${S.name}</b><input style="margin:0;width:52%"
 <div class="row sb" style="padding:14px"><b style="font-size:18px">Flash Sale <span id="tm" class="tag o"></span></b><a onclick="cat='';draw()" style="color:#ff6a00">See All ›</a></div><div class="g2" id="list">${cards()}</div>`,
 product: () => { const p = prod(); return `<header><button onclick="go('home')">‹</button><b></b><button onclick="go('cart')">🛒</button></header><div class="p" style="background:#f8f9fb"><img src="${p.img}" style="height:380px" alt=""></div>
 <div class="card"><span class="tag">${p.cat}</span><h1 style="font-size:23px;margin:8px 0">${p.name}</h1><small>${p.desc}</small><p>⭐ ${p.rating}</p><p><b style="font-size:28px">${m(p.price)}</b> <s>${m(p.old)}</s></p><p style="color:#16a34a">${p.stock>0?'✔ In Stock - Delivery in 2 hours':'Out of stock'}</p>
-<div class="row"><button onclick="qty=Math.max(1,qty-1);draw()">−</button><b>${qty}</b><button onclick="qty=Math.min(2,qty+1);draw()">+</button><small>Limit 2 per order</small></div></div>
+<div class="row"><button onclick="qty=Math.max(1,qty-1);draw()">−</button><b>${qty}</b><button onclick="qty=Math.min(lim(),qty+1);draw()">+</button><small>Limit ${lim()} per order</small></div></div>
 <div class="card">📍 <b>Deliver to: ${addr.street||'Not set'}</b> <a onclick="go('location')" style="color:#2563eb">(Change)</a><p><small>🛡 Safety Tested • ⚖ Weight Guaranteed • 🚪 Doorstep • 🔄 Exchange</small></p><div class="row"><a class="btn" href="tel:${S.phone}">📞 Call Seller</a><a class="btn" href="https://wa.me/${S.whatsapp.replace(/\D/g,'')}">WhatsApp</a></div></div>
 <div class="bar"><button onclick="cart=1;go('cart')">Add to Cart</button><button class="o" onclick="cart=1;go('note')">🛒 Buy Now</button></div>` },
 cart: () => top_('Cart') + (cart ? `<div class="card row"><img class="t" src="${prod().img}"><b style="flex:1">${prod().name}<br>Qty ${qty} • ${m(prod().price*qty)}</b></div><div class="bar"><button class="o" onclick="go('note')">Checkout</button></div>` : '<p class="card">Your cart is empty</p>'),
 note: () => `<div class="sheet"><div class="row sb"><h2 style="margin:0">যা নিতে চান লিখুন</h2><button onclick="go('product')">✕</button></div>
-<div class="card">কী নিবেন (নাম)<textarea rows="4" placeholder="যেমন: ১২ কেজি গ্যাস সিলিন্ডার" oninput="note=this.value">${note}</textarea>কয়টা নিবেন (সর্বোচ্চ ২টি)<input id="nq" type="number" inputmode="numeric" min="1" max="2" value="${qty}"></div><button class="full go" onclick="done()">Done</button></div>`,
+<div class="card">কী নিবেন (নাম)<textarea rows="4" placeholder="যেমন: ১২ কেজি গ্যাস সিলিন্ডার" oninput="note=this.value">${note}</textarea>কয়টা নিবেন (সর্বোচ্চ ${lim()}টি)<input id="nq" type="number" inputmode="numeric" min="1" max="${lim()}" value="${qty}"></div><button class="full go" onclick="done()">Done</button></div>`,
 checkout: () => { const p = prod(), total = p.price*qty + +S.fee, list = methods(); if (!list[pay]) pay = 0; const x = list[pay];
 return `<div class="sheet"><div class="row sb" style="flex-wrap:nowrap"><h2 style="margin:0">Checkout · ${p.name}</h2><button onclick="go('product')">✕</button></div>
 <div class="card row" style="flex-wrap:nowrap"><img class="t" style="width:100px;height:100px" src="${p.img}"><div style="flex:1"><span class="tag">${p.cat}</span><h3>${p.name}</h3><div class="row sb"><small>Qty: ${qty}</small><b style="font-size:20px">${m(total)}</b></div></div></div>
@@ -143,10 +143,11 @@ function locate() {
 function saveAddr() {
   if (!addr.lat) return alert('আপনার লোকেশন দিন অথবা ম্যাপে ট্যাপ করুন'); if (!addr.name || !addr.phone || !addr.street) return alert('Name, phone and street address are required'); try { localStorage.setItem('fh_addr', JSON.stringify(addr)) } catch (e) {} go('checkout') }
 const methods = () => [...(S.methods||[]).filter(x => x.v), ...(S.cod ? [{n:'Cash on Delivery', v:'', cod:true}] : [])];
+const lim = () => Math.max(1, Math.floor(+prod().limit) || 2);
 function done() {
   const n = Number($('#nq').value);
   if (!note.trim()) return alert('কী নিতে চান লিখুন');
-  if (n !== 1 && n !== 2) return alert('সংখ্যা ১ অথবা ২ লিখুন');
+  if (!Number.isInteger(n) || n < 1 || n > lim()) return alert('১ থেকে ' + lim() + ' এর মধ্যে সংখ্যা লিখুন');
   qty = n; go('checkout');
 }
 function copyNum(b) { const v = methods()[pay].v; if (!navigator.clipboard) return prompt('Copy this', v); navigator.clipboard.writeText(v).then(() => b.textContent = 'Copied').catch(() => prompt('Copy this', v)) }
