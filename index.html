@@ -17,12 +17,11 @@ const firebaseConfig = {
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap">
 <style>
 *{box-sizing:border-box;margin:0;font-family:Roboto,Inter,system-ui,sans-serif}body{background:#f4f5f7;color:#111827;font-size:14px}
 #app{max-width:480px;margin:auto;min-height:100vh;background:#f8f9fb;padding-bottom:130px}
 header{background:#fff;padding:14px;display:flex;gap:10px;align-items:center;border-bottom:1px solid #e5e7eb}header b{font-size:19px;flex:1}
-.o{background:#0f5c55!important;color:#fff!important}.d{background:#141d2f!important;color:#fff}
+.o{background:#ff6a00!important;color:#fff!important}.d{background:#141d2f!important;color:#fff}
 .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px;margin:12px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sb{justify-content:space-between}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}.g2 .card{margin:0}
 button,.btn{border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:9px 13px;font-size:14px;cursor:pointer;color:inherit;text-decoration:none}
@@ -30,10 +29,10 @@ button,.btn{border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:9
 input,select,textarea{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;margin:4px 0 10px;background:#fff}
 input[type=checkbox],input[type=radio]{width:20px;height:20px;margin:0;accent-color:#22c55e}
 img.t{width:58px;height:58px;object-fit:contain;border:1px solid #eee;border-radius:8px}
-.p img{width:100%;height:170px;object-fit:contain}.price{color:#0f5c55;font-weight:700;font-size:18px}s,small{color:#6b7280}
-.tag{background:#fdf0d5;color:#c2560c;border-radius:20px;padding:4px 10px;font-size:12px}h2{font-size:18px;margin:16px 14px 6px}
+.p img{width:100%;height:170px;object-fit:contain}.price{color:#ff6a00;font-weight:700;font-size:18px}s,small{color:#6b7280}
+.tag{background:#fff1e6;color:#c2560c;border-radius:20px;padding:4px 10px;font-size:12px}h2{font-size:18px;margin:16px 14px 6px}
 .bar,nav{position:fixed;left:0;right:0;max-width:480px;margin:auto;background:#fff;border-top:1px solid #e5e7eb;display:flex;z-index:999}
-nav{bottom:0}nav button{flex:1;border:0;font-size:12px;color:#6b7280;padding:9px 0}nav button i{display:block;font-style:normal;font-size:20px}nav .on{color:#0f5c55}
+nav{bottom:0}nav button{flex:1;border:0;font-size:12px;color:#6b7280;padding:9px 0}nav button i{display:block;font-style:normal;font-size:20px}nav .on{color:#ff6a00}
 .bar{bottom:64px;padding:8px;gap:8px}.bar button{flex:1;padding:13px;font-weight:700}
 #map{height:280px;z-index:1}
 .sheet{background:#f9fafb;border-radius:28px 28px 0 0;margin-top:24px;padding:18px 18px 30px;min-height:100vh}
@@ -44,22 +43,7 @@ body:has(.sheet){background:#8b8b8b}#app:has(.sheet){padding:0;background:none}
 .ct{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}.ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;flex:none;color:#fff}.ct b{font-size:17px}
 #mini{height:220px;z-index:1}.nomap{display:grid;place-items:center;background:#e8f0e4;font-size:44px}
 
-:root{--g:#0f5c55;--g2:#14877a;--y:#f4a62a;--bg:#f6f3ea}
-*{font-family:'Hind Siliguri',system-ui,sans-serif}body{background:var(--bg);color:#1d2b29}#app{background:var(--bg)}
-header,header.o,header.d{background:linear-gradient(135deg,var(--g),var(--g2))!important;color:#fff!important;border:0;border-radius:0 0 26px 26px;padding:18px 16px;box-shadow:0 6px 18px #0f5c5533}
-header button,header .tag{background:#ffffff22;color:#fff;border:0}
-.card{border:0;border-radius:22px 8px 22px 8px;box-shadow:0 4px 16px #0f5c5514}
-.g2 .card{border-bottom:4px solid var(--y)}
-button,.btn{border-radius:14px}.o{background:var(--g)!important;color:#fff!important;border:0}
-.full.o,.go{box-shadow:0 6px 16px #0f5c5540;border-radius:30px}.go{background:var(--g)}
-.price{color:var(--g)}.tag{background:#fdf0d5;color:#8a5300}.tag.o{background:var(--y)!important;color:#1d2b29!important}
-.blue,.pm.on,.copy{background:var(--g2);color:#fff}.d{background:var(--g)!important}
-.num{background:#e6f3f0;border:2px dashed var(--g2)}
-input,select,textarea{border-radius:14px;border-color:#cfdcd8}
-nav{bottom:8px;left:10px;right:10px;max-width:460px;border:0;border-radius:24px;box-shadow:0 6px 24px #0003;padding:4px}
-nav .on{color:var(--g);background:#fdf0d5;border-radius:18px}.bar{bottom:82px;background:transparent;border:0}.bar button{box-shadow:0 4px 14px #0002}
-#app{padding-bottom:160px}#app:has(.sheet){padding:0}
-.dot{background:var(--y);color:#1d2b29;border-radius:10px;padding:0 6px;font-size:11px;font-weight:700}
+.dot{background:#ff6a00;color:#fff;border-radius:10px;padding:0 6px;font-size:11px}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 </head>
@@ -109,18 +93,18 @@ const top_ = t => `<header><button onclick="go('home')">←</button><b>${t}</b><
 const cards = () => PR.filter(p => (!cat || p.cat === cat) && p.name.toLowerCase().includes(q)).map(p => `<div class="card p" onclick="go('product','${p.id}')"><img src="${p.img}" alt=""><b>${p.name}</b><br><small>${p.desc}</small><br><span class="price">${m(p.price)}</span> <s>${m(p.old)}</s><div class="row sb"><small>⭐ ${p.rating}</small><button class="o">Buy Now</button></div></div>`).join('') || '<p>No products found</p>';
 const V = {
 home: () => `<header class="o"><b>${S.name}</b><input style="margin:0;width:52%" placeholder="🔍 Search..." value="${q}" oninput="q=this.value.toLowerCase();$('#list').innerHTML=cards()"><span onclick="go('cart')">🛒</span></header>
-<div class="card row sb" style="background:#fdf0d5"><span style="font-size:36px">🛍️</span><div style="flex:1"><b>${S.banner}</b><br>${S.sub}</div><button class="o" onclick="$('#list').scrollIntoView()">Shop Now</button></div>
+<div class="card row sb" style="background:#fff1e6"><span style="font-size:36px">🛍️</span><div style="flex:1"><b>${S.banner}</b><br>${S.sub}</div><button class="o" onclick="$('#list').scrollIntoView()">Shop Now</button></div>
 <div class="row" style="padding:0 12px">${S.cats.split(',').map(c => c.trim()).map(c => `<button class="chip ${c===cat?'o':''}" onclick="cat=cat==='${c}'?'':'${c}';draw()">${c}</button>`).join('')}</div>
-<div class="row sb" style="padding:14px"><b style="font-size:18px">Flash Sale <span id="tm" class="tag o"></span></b><a onclick="cat='';draw()" style="color:#0f5c55">See All ›</a></div><div class="g2" id="list">${cards()}</div>`,
+<div class="row sb" style="padding:14px"><b style="font-size:18px">Flash Sale <span id="tm" class="tag o"></span></b><a onclick="cat='';draw()" style="color:#ff6a00">See All ›</a></div><div class="g2" id="list">${cards()}</div>`,
 product: () => { const p = prod(); return `<header><button onclick="go('home')">‹</button><b></b><button onclick="go('cart')">🛒</button></header><div class="p" style="background:#f8f9fb"><img src="${p.img}" style="height:380px" alt=""></div>
 <div class="card"><span class="tag">${p.cat}</span><h1 style="font-size:23px;margin:8px 0">${p.name}</h1><small>${p.desc}</small><p>⭐ ${p.rating}</p><p><b style="font-size:28px">${m(p.price)}</b> <s>${m(p.old)}</s></p><p style="color:#16a34a">${p.stock>0?'✔ In Stock - Delivery in 2 hours':'Out of stock'}</p>
-<div class="row"><button onclick="qty=Math.max(1,qty-1);draw()">−</button><b>${qty}</b><button onclick="qty=Math.min(lim(),qty+1);draw()">+</button><small>Limit ${lim()} per order</small></div></div>
+<div class="row"><button onclick="qty=Math.max(1,qty-1);draw()">−</button><b>${qty}</b><button onclick="qty=Math.min(lim(),qty+1);draw()">+</button><small>${lim()<Infinity?'Limit '+lim()+' per order':''}</small></div></div>
 <div class="card">📍 <b>Deliver to: ${addr.street||'Not set'}</b> <a onclick="go('location')" style="color:#2563eb">(Change)</a><p><small>🛡 Safety Tested • ⚖ Weight Guaranteed • 🚪 Doorstep • 🔄 Exchange</small></p><div class="row"><a class="btn" href="tel:${S.phone}">📞 Call Seller</a><a class="btn" href="https://wa.me/${S.whatsapp.replace(/\D/g,'')}">WhatsApp</a></div></div>
 <div class="bar"><button onclick="addCart()">Add to Cart</button><button class="o" onclick="direct=true;go('note')">🛒 Buy Now</button></div>` },
 cart: () => { direct = false; const list = lines(); return top_('আমার ঝুড়ি') + (list.length ? list.map(c => `<div class="card row" style="flex-wrap:nowrap"><img class="t" src="${c.p.img}"><div style="flex:1"><b>${c.p.name}</b><br><span class="price">${m(c.p.price*c.qty)}</span><div class="row"><button onclick="change('${c.id}',-1)">−</button><b>${c.qty}</b><button onclick="change('${c.id}',1)">+</button></div></div></div>`).join('') + `<div class="card"><div class="row sb">মোট দাম<b class="price">${m(sumOf(list))}</b></div><small>ডেলিভারি চার্জ পরের ধাপে যোগ হবে</small><p></p><button class="o full" onclick="go('note')">অর্ডার করুন (${list.length}টি পণ্য)</button></div><p style="text-align:center"><a onclick="go('home')">＋ আরও জিনিস যোগ করুন</a></p>` : `<div class="card" style="text-align:center;padding:40px"><div style="font-size:56px">🧺</div><p>ঝুড়ি খালি</p><p></p><button class="o" onclick="go('home')">পণ্য দেখুন</button></div>`) },
 note: () => `<div class="sheet"><div class="row sb"><h2 style="margin:0">যা নিতে চান লিখুন</h2><button onclick="go(direct?'product':'cart')">✕</button></div>
 ${direct ? '' : `<div class="card">${lines().map(c => `<div class="row sb">${c.p.name}<b>× ${c.qty}</b></div>`).join('')}</div>`}
-<div class="card">${direct?'কী নিবেন (নাম)':'আর কিছু বলার থাকলে লিখুন (ইচ্ছা হলে)'}<textarea rows="4" placeholder="যেমন: ১২ কেজি গ্যাস সিলিন্ডার" oninput="note=this.value">${note}</textarea>${direct?`কয়টা নিবেন (সর্বোচ্চ ${lim()}টি)<input id="nq" type="number" inputmode="numeric" min="1" max="${lim()}" value="${qty}">`:''}</div><button class="full go" onclick="done()">Done</button></div>`,
+<div class="card">${direct?'কী নিবেন (নাম)':'আর কিছু বলার থাকলে লিখুন (ইচ্ছা হলে)'}<textarea rows="4" placeholder="যেমন: ১২ কেজি গ্যাস সিলিন্ডার" oninput="note=this.value">${note}</textarea>${direct?`কয়টা নিবেন ${lim()<Infinity?'(সর্বোচ্চ '+lim()+'টি)':''}<input id="nq" type="number" inputmode="numeric" min="1" ${lim()<Infinity?`max="${lim()}"`:''} value="${qty}">`:''}</div><button class="full go" onclick="done()">Done</button></div>`,
 checkout: () => { const items = lines(), total = sumOf(items) + +S.fee, list = methods(); if (!list[pay]) pay = 0; const x = list[pay];
 if (!items.length) return top_('Checkout') + '<p class="card">ঝুড়ি খালি</p>';
 return `<div class="sheet"><div class="row sb"><h2 style="margin:0">Checkout</h2><button onclick="go(direct?'product':'cart')">✕</button></div>
@@ -133,7 +117,7 @@ ${!x ? '<p class="card">No payment method available</p>' : x.cod ? '<div class="
 <button class="full go" onclick="order()">Submit Order →</button><p style="text-align:center;margin-top:10px"><small>The admin checks your payment before the order starts.</small></p></div>` },
 location: () => top_('Delivery Location') + `<div id="map"></div><div style="padding:12px 12px 0"><button class="o full" onclick="locate()">📍 আমার বর্তমান লোকেশন দিন</button><p id="gps" style="text-align:center">${addr.lat?'✔ লোকেশন সেট হয়েছে':'বাটন চাপুন, অথবা ম্যাপে আপনার বাসার জায়গায় ট্যাপ করুন'}</p></div><div class="card"><h3>Delivery Details</h3>${[['name','Your Name'],['phone','Phone Number'],['street','Street Address / Building / Flat No.'],['area','Area / Neighborhood / Landmark'],['city','City']].map(([k,l]) => `${l}<input value="${addr[k]||''}" oninput="addr.${k}=this.value">`).join('')}<div class="row">${['Home','Work','Other'].map(t => `<button class="chip ${addr.type===t?'o':''}" onclick="addr.type='${t}';draw()">${t}</button>`).join('')}</div><p></p><button class="o full" onclick="saveAddr()">Confirm Location</button></div>`,
 messages: () => { const wa = 'https://wa.me/' + String(S.whatsapp).replace(/\D/g,'').replace(/^0/,'880'), row = (href,bg,icon,title,no) => `<a class="card ct" href="${href}"><span class="ic" style="background:${bg}">${icon}</span><div><b>${title}</b><br>${no}</div></a>`;
-return top_('Messages') + `<h2>Contact ${S.name}</h2>` + row(wa,'#25d366','💬','WhatsApp',S.whatsapp) + row('tel:'+String(S.phone).replace(/\s/g,''),'#2563eb','📞','Phone',S.phone) + row('tel:'+S.hotline,'#0f5c55','🎧','Hotline',S.hotline) + `<p style="text-align:center"><small>Support hours: ${S.hours}</small></p>` },
+return top_('Messages') + `<h2>Contact ${S.name}</h2>` + row(wa,'#25d366','💬','WhatsApp',S.whatsapp) + row('tel:'+String(S.phone).replace(/\s/g,''),'#2563eb','📞','Phone',S.phone) + row('tel:'+S.hotline,'#ff6a00','🎧','Hotline',S.hotline) + `<p style="text-align:center"><small>Support hours: ${S.hours}</small></p>` },
 account: () => top_('Account') + `<div class="card" style="padding:0;overflow:hidden" onclick="go('location')">${addr.lat ? '<div id="mini"></div>' : '<div id="mini" class="nomap">📍</div>'}<div style="padding:14px"><b style="font-size:18px">${addr.name||'Guest'}</b> ${addr.type?`<span class="tag">${addr.type}</span>`:''}<p>📞 ${addr.phone||'ফোন নাম্বার দিন'}</p><p>📍 ${[addr.street,addr.area,addr.city].filter(Boolean).join(', ')||'ঠিকানা যোগ করতে এখানে চাপুন'}</p></div></div><h2>Orders this visit</h2>${mine.map(o => `<div class="card">${o.name} — ${m(o.total)}</div>`).join('')}`
 };
 function draw() {
@@ -164,17 +148,17 @@ function locate() {
 function saveAddr() {
   if (!addr.lat) return alert('আপনার লোকেশন দিন অথবা ম্যাপে ট্যাপ করুন'); if (!addr.name || !addr.phone || !addr.street) return alert('Name, phone and street address are required'); try { localStorage.setItem('fh_addr', JSON.stringify(addr)) } catch (e) {} go('checkout') }
 const methods = () => [...(S.methods||[]).filter(x => x.v), ...(S.cod ? [{n:'Cash on Delivery', v:'', cod:true}] : [])];
-const lim = () => Math.max(1, Math.floor(+prod().limit) || 2);
+const limitOf = p => +p?.limit >= 1 ? Math.floor(+p.limit) : Infinity, lim = () => limitOf(prod());
 const lines = () => (direct ? [{id:sel, qty}] : cart).map(c => ({p:PR.find(x => x.id===c.id), qty:c.qty, id:c.id})).filter(c => c.p);
 const sumOf = list => list.reduce((t,c) => t + c.p.price*c.qty, 0);
 function keep() { try { localStorage.setItem('fh_cart', JSON.stringify(cart)) } catch (e) {} }
 function addCart() { const c = cart.find(x => x.id===sel), max = lim(); if (c) c.qty = Math.min(max, c.qty+qty); else cart.push({id:sel, qty:Math.min(max,qty)}); keep(); direct = false; go('cart') }
-function change(id, d) { const c = cart.find(x => x.id===id), p = PR.find(x => x.id===id); c.qty = Math.min(Math.max(1, Math.floor(+p.limit)||2), c.qty+d); if (c.qty < 1) cart = cart.filter(x => x !== c); keep(); draw() }
+function change(id, d) { const c = cart.find(x => x.id===id), p = PR.find(x => x.id===id); c.qty = Math.min(limitOf(p), c.qty+d); if (c.qty < 1) cart = cart.filter(x => x !== c); keep(); draw() }
 function done() {
   if (direct) {
     const n = Number($('#nq').value);
     if (!note.trim()) return alert('কী নিতে চান লিখুন');
-    if (!Number.isInteger(n) || n < 1 || n > lim()) return alert('১ থেকে ' + lim() + ' এর মধ্যে সংখ্যা লিখুন');
+    if (!Number.isInteger(n) || n < 1 || n > lim()) return alert(lim()<Infinity ? '১ থেকে ' + lim() + ' এর মধ্যে সংখ্যা লিখুন' : 'সঠিক সংখ্যা লিখুন');
     qty = n;
   }
   go('checkout');
