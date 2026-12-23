@@ -82,7 +82,7 @@ const SEED = {
 const seedList = () => Object.entries(SEED).map(([id,d]) => ({...d, id}));
 const $ = s => document.querySelector(s);
 const nav = (items, cur) => '<nav>' + items.map(([k,i,t]) => `<button class="${k===cur?'on':''}" onclick="go('${k}')"><i>${i}</i>${t}</button>`).join('') + '</nav>';
-let pin, S = DEF, PR = seedList(), page = 'home', sel = 'p1', qty = 1, cat = '', q = '', pay = 0, tx = '', shot = '', sending = false, cart = 0, addr = {}, map, end, mine = [];
+let pin, S = DEF, PR = seedList(), page = 'home', sel = 'p1', qty = 1, cat = '', q = '', pay = 0, note = '', tx = '', shot = '', sending = false, cart = 0, addr = {}, map, end, mine = [];
 try { addr = JSON.parse(localStorage.getItem('fh_addr')) || {} } catch (e) {}
 const m = n => S.cur + Number(n).toFixed(2), prod = () => PR.find(p => p.id === sel) || PR[0];
 function go(p, id) { page = p; if (id) { sel = id; qty = 1 } draw(); scrollTo(0,0) }
@@ -97,8 +97,10 @@ product: () => { const p = prod(); return `<header><button onclick="go('home')">
 <div class="card"><span class="tag">${p.cat}</span><h1 style="font-size:23px;margin:8px 0">${p.name}</h1><small>${p.desc}</small><p>⭐ ${p.rating}</p><p><b style="font-size:28px">${m(p.price)}</b> <s>${m(p.old)}</s></p><p style="color:#16a34a">${p.stock>0?'✔ In Stock - Delivery in 2 hours':'Out of stock'}</p>
 <div class="row"><button onclick="qty=Math.max(1,qty-1);draw()">−</button><b>${qty}</b><button onclick="qty=Math.min(2,qty+1);draw()">+</button><small>Limit 2 per order</small></div></div>
 <div class="card">📍 <b>Deliver to: ${addr.street||'Not set'}</b> <a onclick="go('location')" style="color:#2563eb">(Change)</a><p><small>🛡 Safety Tested • ⚖ Weight Guaranteed • 🚪 Doorstep • 🔄 Exchange</small></p><div class="row"><a class="btn" href="tel:${S.phone}">📞 Call Seller</a><a class="btn" href="https://wa.me/${S.whatsapp.replace(/\D/g,'')}">WhatsApp</a></div></div>
-<div class="bar"><button onclick="cart=1;go('cart')">Add to Cart</button><button class="o" onclick="cart=1;go('checkout')">🛒 Buy Now</button></div>` },
-cart: () => top_('Cart') + (cart ? `<div class="card row"><img class="t" src="${prod().img}"><b style="flex:1">${prod().name}<br>Qty ${qty} • ${m(prod().price*qty)}</b></div><div class="bar"><button class="o" onclick="go('checkout')">Checkout</button></div>` : '<p class="card">Your cart is empty</p>'),
+<div class="bar"><button onclick="cart=1;go('cart')">Add to Cart</button><button class="o" onclick="cart=1;go('note')">🛒 Buy Now</button></div>` },
+cart: () => top_('Cart') + (cart ? `<div class="card row"><img class="t" src="${prod().img}"><b style="flex:1">${prod().name}<br>Qty ${qty} • ${m(prod().price*qty)}</b></div><div class="bar"><button class="o" onclick="go('note')">Checkout</button></div>` : '<p class="card">Your cart is empty</p>'),
+note: () => `<div class="sheet"><div class="row sb"><h2 style="margin:0">যা নিতে চান লিখুন</h2><button onclick="go('product')">✕</button></div>
+<div class="card">কী নিবেন (নাম)<textarea rows="4" placeholder="যেমন: ১২ কেজি গ্যাস সিলিন্ডার" oninput="note=this.value">${note}</textarea>কয়টা নিবেন (সর্বোচ্চ ২টি)<input id="nq" type="number" inputmode="numeric" min="1" max="2" value="${qty}"></div><button class="full go" onclick="done()">Done</button></div>`,
 checkout: () => { const p = prod(), total = p.price*qty + +S.fee, list = methods(); if (!list[pay]) pay = 0; const x = list[pay];
 return `<div class="sheet"><div class="row sb" style="flex-wrap:nowrap"><h2 style="margin:0">Checkout · ${p.name}</h2><button onclick="go('product')">✕</button></div>
 <div class="card row" style="flex-wrap:nowrap"><img class="t" style="width:100px;height:100px" src="${p.img}"><div style="flex:1"><span class="tag">${p.cat}</span><h3>${p.name}</h3><div class="row sb"><small>Qty: ${qty}</small><b style="font-size:20px">${m(total)}</b></div></div></div>
@@ -141,6 +143,12 @@ function locate() {
 function saveAddr() {
   if (!addr.lat) return alert('আপনার লোকেশন দিন অথবা ম্যাপে ট্যাপ করুন'); if (!addr.name || !addr.phone || !addr.street) return alert('Name, phone and street address are required'); try { localStorage.setItem('fh_addr', JSON.stringify(addr)) } catch (e) {} go('checkout') }
 const methods = () => [...(S.methods||[]).filter(x => x.v), ...(S.cod ? [{n:'Cash on Delivery', v:'', cod:true}] : [])];
+function done() {
+  const n = Number($('#nq').value);
+  if (!note.trim()) return alert('কী নিতে চান লিখুন');
+  if (n !== 1 && n !== 2) return alert('সংখ্যা ১ অথবা ২ লিখুন');
+  qty = n; go('checkout');
+}
 function copyNum(b) { const v = methods()[pay].v; if (!navigator.clipboard) return prompt('Copy this', v); navigator.clipboard.writeText(v).then(() => b.textContent = 'Copied').catch(() => prompt('Copy this', v)) }
 function pick(f) { if (!f) return; const i = new Image(); i.onload = () => { const r = Math.min(1, 1100/Math.max(i.width,i.height)), c = document.createElement('canvas'); c.width = i.width*r; c.height = i.height*r; c.getContext('2d').drawImage(i,0,0,c.width,c.height); shot = c.toDataURL('image/jpeg',.65); draw() }; i.onerror = () => alert('Choose an image file'); i.src = URL.createObjectURL(f) }
 async function order() {
@@ -150,15 +158,15 @@ async function order() {
   if (!x) return alert('No payment method available');
   if (!addr.phone || !addr.street || !addr.lat) return go('location');
   if (!x.cod && (!shot || !tx.trim())) return alert('স্ক্রিনশট দিন এবং Transaction ID লিখুন');
-  const p = prod(), o = {productId:p.id, name:p.name, qty, total:+(p.price*qty + +S.fee).toFixed(2), pay:x.n, tx:x.cod?'':tx.trim(), shot:x.cod?'':shot, status:'Pending', customer:addr, time:Date.now()};
+  const p = prod(), o = {productId:p.id, name:p.name, qty, note:note.trim(), total:+(p.price*qty + +S.fee).toFixed(2), pay:x.n, tx:x.cod?'':tx.trim(), shot:x.cod?'':shot, status:'Pending', customer:addr, time:Date.now()};
   sending = true;
-  try { await DB.add('orders', o); mine.push(o); cart = 0; tx = shot = ''; alert('Order submitted!'); go('account') } catch (e) { alert('Order failed: ' + e.message) }
+  try { await DB.add('orders', o); mine.push(o); cart = 0; tx = shot = note = ''; alert('Order submitted!'); go('account') } catch (e) { alert('Order failed: ' + e.message) }
   sending = false;
 }
 function tick() { const e = $('#tm'); if (!e) return; const s = Math.max(0, Math.floor((end-Date.now())/1000)); e.textContent = [s/3600, s%3600/60, s%60].map(n => String(Math.floor(n)).padStart(2,'0')).join(' : ') }
 const timer = () => end = Date.now() + S.flashHours*36e5;
 timer(); setInterval(tick, 1000);
-const redraw = () => { if (!['location','checkout'].includes(page)) draw() };
+const redraw = () => { if (!['location','note','checkout'].includes(page)) draw() };
 DB.on('shop', a => { S = {...DEF, ...a.find(x => x.id==='settings'), name:DEF.name}; timer(); redraw() });
 DB.on('products', a => { if (a.length) PR = a; redraw() });
 draw();
