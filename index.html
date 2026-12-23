@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flame & Home Store</title>
+<title>Shiromoni Online Service</title>
 <script>
 // ===== আপনার Firebase config এখানে বসান =====
 const firebaseConfig = {
@@ -70,7 +70,7 @@ const DB = {
   save(c, a) { mem[c] = a; try { localStorage.setItem('fh_'+c, JSON.stringify(a)) } catch (e) {} subs[c] && subs[c](); }
 };
 const DEF = {methods:[{n:'bKash (Personal)',v:'01939554890'},{n:'Nagad (Personal)',v:'01939554890'},{n:'USDT (TRC20)',v:''},{n:'BNB (BEP20)',v:''}],
-  name:'Flame & Home Store', cur:'$', banner:'MEGA SAVINGS • Up to 50% OFF', sub:'Deals on home essentials', flashHours:2, fee:2.5,
+  name:'Shiromoni Online Service', cur:'$', banner:'MEGA SAVINGS • Up to 50% OFF', sub:'Deals on home essentials', flashHours:2, fee:2.5,
   cats:'Electronics, Home Appliances, Groceries, Kitchenware, Fashion, Beauty, Sports', open:true, cod:true, wallet:true, card:true,
   phone:'+880 1712-345678', whatsapp:'+880 1712-345678', hotline:'16247', hours:'09:00 AM - 09:00 PM'};
 const P = (name, desc, price, old, rating, img, cat) => ({name, desc, price, old, rating, img, cat, stock:150});
@@ -159,7 +159,7 @@ function tick() { const e = $('#tm'); if (!e) return; const s = Math.max(0, Math
 const timer = () => end = Date.now() + S.flashHours*36e5;
 timer(); setInterval(tick, 1000);
 const redraw = () => { if (!['location','checkout'].includes(page)) draw() };
-DB.on('shop', a => { S = {...DEF, ...a.find(x => x.id==='settings')}; timer(); redraw() });
+DB.on('shop', a => { S = {...DEF, ...a.find(x => x.id==='settings'), name:DEF.name}; timer(); redraw() });
 DB.on('products', a => { if (a.length) PR = a; redraw() });
 draw();
 </script>
